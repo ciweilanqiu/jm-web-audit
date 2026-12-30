@@ -1,4 +1,5 @@
 import { audit, MAX_SOURCE } from './audit.mjs';
+import { summaryMessage } from './summary.mjs';
 const $ = id => document.getElementById(id);
 const source = $('source');
 const sample = '<!doctype html>\n<html lang="en">\n<head>\n  <title>Example bakery</title>\n  <meta name="description" content="Fresh bread and pastries.">\n</head>\n<body>\n  <h1>Our bakery</h1>\n  <img src="bread.jpg">\n  <a href="https://example.com" target="_blank">Menu</a>\n  <input id="email" type="email">\n</body>\n</html>';
@@ -10,6 +11,7 @@ const original = new Map([...document.querySelectorAll('[data-i18n]')].map(e=>[e
 let language='en', result=null, noticeKey='', inputVersion=0;
 const translate = key=> (language==='ar'?ar:en)[key]??key;
 function notice(key){noticeKey=key;$('notice').textContent=key?translate(key):'';}
+function announceSummary(){noticeKey='';$('notice').textContent=result?summaryMessage(result,language):'';}
 function resetResults(){
  result=null;$('score').textContent='—';$('ring').style.setProperty('--score','0%');$('ring').setAttribute('aria-label','No score yet');
  for(const key of ['checks','passed','review']) $(''+key).textContent='—';
@@ -57,7 +59,7 @@ $('clear').addEventListener('click',()=>{source.value='';changed();notice('');so
 $('run').addEventListener('click',()=>{
  if(!source.value.trim()){resetResults();notice('empty');return;}
  if(source.value.length>MAX_SOURCE){resetResults();notice('tooLarge');return;}
- result=audit(source.value);notice('');$('filter').value='all';renderResult();
+ result=audit(source.value);$('filter').value='all';renderResult();announceSummary();
 });
 $('filter').addEventListener('change',renderFindings);
 $('export').addEventListener('click',()=>{
